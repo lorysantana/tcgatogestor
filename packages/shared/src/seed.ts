@@ -1,24 +1,24 @@
-import { MODALIDADES } from '@/lib/tones';
-import type { Account, Buy, Modalidade, Sale, Ship } from '@/lib/types';
+import { MODALIDADE_DEFAULT } from './modalities.ts';
+import type { Account, Buy, Modalidade, Sale, Ship } from './types.ts';
 
 /**
  * Dados fictícios do protótipo (outubro e novembro de 2026), gerados com a mesma
  * semente e a mesma sequência de sorteios. Os valores batem 1:1 com o protótipo.
  */
-export const TODAY = '2026-11-11';
-export const YESTERDAY = '2026-11-10';
+export const SAMPLE_TODAY = '2026-11-11';
+export const SAMPLE_YESTERDAY = '2026-11-10';
 
-export const ACCOUNTS: Account[] = [
+export const SAMPLE_ACCOUNTS: Account[] = [
   { name: 'Beatriz', email: 'beatriz@tcgato.com.br', bg: '#ffb9dc' },
   { name: 'Pedro', email: 'pedro@tcgato.com.br', bg: '#beecf4' },
 ];
 
-export const MONTHS: Record<string, [name: string, label: string, days: number]> = {
+export const SAMPLE_MONTHS: Record<string, [name: string, label: string, days: number]> = {
   '2026-10': ['outubro', 'Outubro de 2026', 31],
   '2026-11': ['novembro', 'Novembro de 2026', 30],
 };
 
-export function seed(): { sales: Sale[]; ships: Ship[]; buys: Buy[] } {
+export function sampleLedger(): { sales: Sale[]; ships: Ship[]; buys: Buy[] } {
   let s = 11;
   const r = () => {
     s = (s * 9301 + 49297) % 233280;
@@ -58,7 +58,7 @@ export function seed(): { sales: Sale[]; ships: Ship[]; buys: Buy[] } {
     const nsh = dow === 6 ? 0 : 1 + Math.floor(r() * 3);
     for (let i = 0; i < nsh; i++) {
       const m = M[Math.floor(r() * M.length)];
-      const base = MODALIDADES[m].def;
+      const base = MODALIDADE_DEFAULT[m];
       const cost = base + Math.round((r() - 0.4) * base * 0.25);
       // O protótipo ainda sorteia destino, pedido e rastreio (campos removidos após o feedback);
       // os sorteios continuam aqui só para manter a sequência e os valores idênticos.

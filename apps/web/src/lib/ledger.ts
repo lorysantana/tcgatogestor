@@ -1,12 +1,15 @@
 import type { DailyPoint, ModalityTotal } from '@/components/blocks/Report';
 import type { DetailRow } from '@/components/blocks/TransactionDetail';
+import { newestFirst } from '@tcgato/shared';
 import { formatBRL } from './format';
 import { KIND_TONE, MODALIDADES } from './tones';
 import type { Buy, Cents, IsoDate, Ledger, Modalidade, Sale, Ship, YearMonth } from './types';
 
 /*
  * Regras de negócio sobre os lançamentos, sem React nem rede. Mesmos cálculos do protótipo.
+ * `newestFirst` e `recentProducts` ficam em `@tcgato/shared` porque a API também usa.
  */
+export { newestFirst, recentProducts } from '@tcgato/shared';
 
 interface TxBase {
   id: number;
@@ -26,8 +29,6 @@ export const saleTx = (x: Sale): Tx => ({ id: x.id, date: x.date, kind: 'Venda',
 export const shipTx = (x: Ship): Tx => ({ id: x.id, date: x.date, kind: 'Envio', record: x, desc: 'Despacho · ' + x.mod, detail: 'Pago na agência', signed: -x.cost });
 export const buyTx = (x: Buy): Tx => ({ id: x.id, date: x.date, kind: 'Compra', record: x, desc: x.product, detail: qtyDetail(x), signed: -x.total });
 
-/** Mais recente primeiro; no mesmo dia, o último lançado primeiro. */
-export const newestFirst = <T extends { date: IsoDate; id: number }>(a: T, b: T) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id);
 
 export const toTransactions = ({ sales, ships, buys }: Ledger): Tx[] =>
   [...sales.map(saleTx), ...ships.map(shipTx), ...buys.map(buyTx)].sort(newestFirst);
@@ -63,11 +64,6 @@ export function modalityTotals(ships: Ship[]): ModalityTotal[] {
     const l = ships.filter((x) => x.mod === name);
     return { name, count: l.length, total: sumBy(l, (x) => x.cost) };
   });
-}
-
-/** Os últimos produtos vendidos, do mais recente para o mais antigo, sem repetir. */
-export function recentProducts(sales: { product: string }[], limit = 6): string[] {
-  return [...new Set(sales.map((s) => s.product).reverse())].slice(0, limit);
 }
 
 /** "+R$ 29,90" para venda, "−R$ 13,90" para gasto. */

@@ -52,3 +52,12 @@ export interface Account {
   /** Cor de fundo do avatar. */
   bg: string;
 }
+
+/** Sessão aberta: quem está logado, o dia atual da loja e o primeiro mês com lançamentos. */
+export interface Session {
+  account: Account;
+  /** Dia atual no fuso da loja (America/Sao_Paulo), definido pelo servidor. */
+  today: IsoDate;
+  /** Limite da seta "mês anterior" nos relatórios. */
+  firstMonth: YearMonth;
+}
