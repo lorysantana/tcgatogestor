@@ -1,0 +1,66 @@
+/*
+ * Tokens do TCGato Gestor, extraídos 1:1 do protótipo navegável.
+ * Cada valor aparece literalmente nos estilos do protótipo; não arredondar nem "harmonizar".
+ */
+@theme {
+  /* Tipografia */
+  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Fredoka';
+  --font-icon: 'Material Symbols Rounded';
+
+  /* Texto */
+  --color-ink: #2b2330;
+  --color-muted: #6f6574;
+  --color-faint: #cfc6cb; /* setas desabilitadas, dias futuros no gráfico */
+
+  /* Rosa (vendas, ação principal) */
+  --color-pink: #fb5fa3;
+  --color-pink-hover: #f04b95;
+  --color-pink-ink: #c42f78;
+  --color-pink-light: #ffb9dc;
+  --color-pink-soft: #ffe2eb;
+  --color-pink-wash: #fff0f5;
+  --color-pink-mist: #fff7fa;
+  --color-pink-disabled: #ffc4de;
+  --color-pink-coral: #ff92b2;
+
+  /* Azul (Correios, gastos) */
+  --color-teal: #77cfd9;
+  --color-teal-strong: #2f9aa8;
+  --color-teal-ink: #1f7480;
+  --color-teal-light: #beecf4;
+  --color-teal-soft: #e3f7fa;
+  --color-teal-deep: #14454c;
+  --color-teal-night: #0f2f34;
+
+  /* Âmbar (compra de cartas) */
+  --color-amber: #e0a63a;
+  --color-amber-ink: #8a5a00;
+  --color-amber-light: #f3cf8a;
+  --color-amber-soft: #fff1d6;
+  --color-amber-disabled: #f3dcae;
+  --color-yellow: #ffd38a;
+
+  /* Neutros */
+  --color-canvas: #efe9ec; /* fundo da página */
+  --color-surface: #fbf8f9; /* fundo do app */
+  --color-line: #f1eaee; /* borda de cards */
+  --color-border: #ece5e9; /* borda de campos e botões */
+  --color-track: #f3eef0; /* trilho de segmentados e barras */
+  --color-divider: #f4eff1; /* divisória de listas no celular */
+  --color-row: #f6f1f3; /* divisória de linhas na web */
+  --color-handle: #e4dce1;
+  --color-chrome: #e9e1e6;
+  --color-grid: #e6dce1; /* separador tracejado do gráfico */
+
+  /* Sombras */
+  --shadow-cta: 0 14px 24px -14px rgba(251, 95, 163, 0.8);
+  --shadow-cta-lg: 0 16px 28px -14px rgba(251, 95, 163, 0.8);
+  --shadow-cta-sm: 0 12px 22px -12px rgba(251, 95, 163, 0.8);
+  --shadow-segment: 0 2px 6px rgba(43, 35, 48, 0.12);
+  --shadow-google: 0 6px 16px -10px rgba(43, 35, 48, 0.3);
+  --shadow-toast: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
+  --shadow-login: 0 30px 60px -30px rgba(80, 30, 60, 0.3);
+  --shadow-modal: 0 30px 60px -20px rgba(43, 35, 48, 0.4);
+  --shadow-device: 0 30px 60px -30px rgba(80, 30, 60, 0.35);
+}
