@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+
+/* Base global copiada do protótipo, mais os ajustes que anulam o preflight do Tailwind
+   onde ele diverge do navegador (line-height, placeholder, links). */
+@layer base {
+  html,
+  body {
+    line-height: normal;
+  }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--color-pink-ink);
+  }
+  a:hover {
+    color: var(--color-pink);
+  }
+  input,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #757575;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
