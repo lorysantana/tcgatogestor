@@ -30,3 +30,11 @@ storybook-static
 coverage
 __screenshots__
 .vitest-attachments
+
+# Vercel
+.vercel
+
+# Variáveis de ambiente (segredos). Só o .env.example vai para o git.
+.env
+.env.*
+!.env.example

@@ -3,7 +3,12 @@
 Sistema responsivo de controle de vendas físicas e gastos (Correios e compra de cartas) da **TCGato Store**.
 É o projeto de extensão do curso de ADS da usuária. Gestores da loja: Beatriz e Pedro. Orientadora: Debora Alvernaz Correa.
 
-Este repositório é só o **frontend** (SPA). O backend (Etapa 3 do relatório) será um projeto separado.
+Monorepo (npm workspaces), tudo em serviços gratuitos (Vercel + Neon + Google Cloud):
+- `apps/web`: frontend (SPA), Etapa 4;
+- `apps/api`: backend (Etapa 3), API Hono sob `/api`, mesmo domínio do frontend;
+- `packages/shared`: tipos, datas no fuso da loja, regras de lista, schemas Zod (`@tcgato/shared/schemas`, só a API usa) e dados fictícios.
+
+Os comandos rodam na raiz. O README tem as rotas, o modelo do banco e o passo a passo de implantação.
 
 ## Referências
 
@@ -25,26 +30,46 @@ Este repositório é só o **frontend** (SPA). O backend (Etapa 3 do relatório)
 
 ## Stack e comandos
 
-Vite 8 + React 19 + TypeScript 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5 + Storybook 10 (testes de stories via Vitest + Playwright), lint com oxlint.
-Fontes (Fredoka, Nunito, Material Symbols Rounded) são os arquivos exatos do protótipo, servidos localmente de `src/assets/fonts/`.
+- **Web:** Vite 8 + React 19 + TypeScript 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5 + Storybook 10 (testes de stories via Vitest + Playwright).
+- **API:** Node 22 + Hono 4 + Drizzle ORM + Zod 4 + Arctic (Google OAuth). Banco Neon (produção) ou PGlite (dev e testes, sem instalar nada).
+- Lint com oxlint na raiz.
+Fontes (Fredoka, Nunito, Material Symbols Rounded) são os arquivos exatos do protótipo, servidos localmente de `apps/web/src/assets/fonts/`.
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | App completo com dados mock (entre como Beatriz ou Pedro) |
+| `npm run dev` | API (:3000) + web (:5173, com proxy de `/api`). Sem Google configurado, o login abre a página de dev |
+| `npm run dev:mock` | Só o web, com o mock em memória ("hoje" = 11/11/2026, como o protótipo) |
+| `npm run db:seed` | Banco local (`apps/api/.data`) com os dados fictícios; recusa rodar no Neon |
 | `npm run storybook` | Biblioteca de componentes em http://localhost:6006 |
-| `npm run typecheck` | `tsc -b` |
+| `npm run typecheck` | Tipos dos três pacotes |
 | `npm run lint` | oxlint |
-| `npm run build` | Build de produção |
+| `npm test` | Vitest da API (PGlite em memória, relógio e Google falsos) e do shared |
+| `npm run build` | Build de produção do web |
 | `npm run test:stories` | Renderiza cada story no Chromium como teste |
+| `npm run vercel-build` | Gera `.vercel/output` (site + função da API empacotada com esbuild) |
 
-Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `build` e `test:stories`.
+Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `build` e `test:stories`.
+Mudou o schema do banco? `npm run db:generate -w @tcgato/api` gera a migração SQL em `apps/api/drizzle`.
 
 ## Estrutura
 
+### `apps/api/src`
+
 ```
-src/
-  api/           contrato com o backend (types.ts), mock em memória (mock.ts), hooks de dados (hooks.ts),
-                 today()/FIRST_MONTH (index.ts). Trocar o mock pelo HTTP não muda nenhuma tela.
+app.ts           monta o Hono: csrf, no-store, rotas, erros { error: { code, message } }
+context.ts       Deps injetáveis (db, config, oauth, now), requireUser, storeToday, cookie de sessão
+auth/            session.ts (token no cookie, hash no banco, 400 dias deslizantes), google.ts (Arctic)
+routes/          auth.ts (Google, callback, logout, login de dev) e ledger.ts (sessão, contas, lançamentos)
+db/              schema.ts (Drizzle), client.ts (Neon ou PGlite pela URL), sample.ts (dados fictícios)
+server.ts        servidor local; vercel.ts = entrada da função na Vercel (sempre produção)
+testing.ts       setup dos testes (*.test.ts)
+```
+
+### `apps/web/src`
+
+```
+  api/           contrato (types.ts), cliente HTTP (http.ts), mock (mock.ts, só no modo mock), hooks (hooks.ts),
+                 today()/firstMonth() (index.ts, vêm da sessão). As telas só usam os hooks.
   app/           router, guardas (conta logada por contexto), AppShell (sidebar web / barra inferior),
                  feedback.ts (toast e detalhe do lançamento)
   screens/       uma tela por arquivo: hook de dados + views Mobile e Web; drafts.ts = formulários
@@ -72,7 +97,7 @@ src/
 - Telas: compare a área útil do protótipo sem a "moldura": celular 390×796 a partir de y+48 (barra de status);
   web 1360×859 a partir de y+41 (barra do navegador de 40 px + 1 px de borda). A área web tem `min-h-[859px]` por isso.
 
-## Estado atual (2026-11-19)
+## Estado atual (2026-11-20)
 
 - **Pronto:** biblioteca de componentes e **todas as telas** (celular e web): login, Início, Vendas, Nova venda,
   Venda registrada, Gastos (Correios/compra), Relatórios, detalhe/exclusão de lançamento, perfil e troca de conta.
@@ -80,11 +105,20 @@ src/
   e as 54 stories passam; fluxo completo (login, registrar, excluir, CSV, sair) testado no Chromium.
 - **Desvios conscientes (invisíveis):** cursor do `MoneyInput` preso no fim (no protótipo, clicar no meio do valor
   embaralha os dígitos); botões de envio usam `disabled` em vez de só mudar a cor; Enter envia os formulários.
-- **Git:** histórico inicial em 11 commits na `main`, já enviado ao `origin`.
-- **Próximo passo:** backend (Etapa 3) e uma implementação HTTP da interface `Api` (`src/api/types.ts`).
+- **Backend (Etapa 3) implementado e ligado ao web:** login com Google restrito a `users` ativos, sessão de 400 dias
+  renovada a cada dia de uso, "hoje" no fuso de São Paulo vindo do servidor, rotas de vendas, Correios e compras com
+  validação e exclusão lógica. 26 testes da API + 9 do shared; fluxo completo testado no Chromium contra a API local.
+- **Mudanças de tela combinadas com a usuária:** com a API real, "Entrar com Google" vai direto ao Google (o seletor
+  do protótipo só aparece no modo mock); erros de login e de envio aparecem no Toast existente.
+- **Falta (depende das contas dela):** criar o projeto no Neon, o cliente OAuth no Google Cloud e o projeto na Vercel,
+  e rodar `db:migrate` + `db:users` no Neon (passo a passo no README). Nenhum deploy foi feito ainda.
+- **Prévias da Vercel:** não servem para logar (o redirect do Google é fixo e o login de dev não existe na Vercel).
+  Configure as variáveis só para Production.
 
 ### Pendências
 
+- **Sugestão de design:** o Toast do protótipo só tem o ícone de confirmação (✓), então mensagens de erro saem com ele.
+  Se ela quiser, propor uma variante de erro.
 - **Decisão da usuária sobre contraste:** o addon a11y aponta 32 casos de contraste baixo (ex.: branco sobre o rosa `#fb5fa3`,
   rosa escuro sobre rosa claro). As cores vêm do protótipo e não foram alteradas. Se ela quiser, sugerir tons mais escuros
   que passem no WCAG sem mudar a identidade visual.
