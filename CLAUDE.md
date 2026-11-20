@@ -19,7 +19,8 @@ Este repositório é só o **frontend** (SPA). O backend (Etapa 3 do relatório)
    Só mude o design se a usuária pedir explicitamente. Se achar um problema de design, relate como sugestão em vez de corrigir.
    Correções invisíveis (ex.: acessibilidade via `::before` nos ícones) são aceitáveis.
 2. **Sem commits por conta própria.** Pode propor como dividir os commits (mensagens e escopo), mas não rode `git commit` nem `git push`
-   até ela pedir explicitamente.
+   até ela pedir explicitamente. Invocar `/mr` (`.claude/skills/mr/SKILL.md`) é esse pedido: cria a branch
+   `<tipo>/<nome>`, divide em commits lógicos, faz push e abre o PR para a `main`. O merge é sempre dela.
 3. Responda em português.
 
 ## Stack e comandos
@@ -91,11 +92,12 @@ src/
 ### Padrão de commits
 
 Conventional Commits **sem escopo entre parênteses** (ex.: `feat: add ...`), mensagem de uma frase em inglês,
-**sem** linha `Co-Authored-By`.
+**sem** linha `Co-Authored-By`. Descrição de PR em português e **sem** rodapé "Generated with Claude Code".
 
 ## Ambiente
 
-- Windows 11. O GitHub CLI fica em `C:\Program Files\GitHub CLI\gh.exe` (fora do PATH), logado como `lorysantana`.
+- Windows 11 (PC de casa e notebook). O GitHub CLI fica em `C:\Program Files\GitHub CLI\gh.exe` (pode estar fora do PATH),
+  logado como `lorysantana`.
 - Python não está instalado; use Node para scripts auxiliares.
 - Histórico detalhado da sessão em que a biblioteca foi construída:
   `C:\Users\loryd\.claude\projects\C--Users-loryd\9f55a455-8866-4aa9-95e6-f38975ac3832.jsonl`
