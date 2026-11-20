@@ -1,4 +1,4 @@
-import type { Account, Buy, Ledger, Sale, Ship, TxKind, YearMonth } from '@/lib/types';
+import type { Account, Buy, Ledger, Sale, Session, Ship, TxKind, YearMonth } from '@/lib/types';
 
 /*
  * Contrato entre o frontend e o backend (Etapa 3). As telas só conhecem estas interfaces;
@@ -12,12 +12,20 @@ export type NewBuy = Omit<Buy, 'id' | 'createdBy'>;
 
 /** Sessão e contas autorizadas (RN01: só contas da TCGato Store entram). */
 export interface AuthApi {
-  /** Quem está logado, ou null. */
-  getSession(): Promise<Account | null>;
-  /** Contas autorizadas. No mock faz o papel do seletor de contas do Google. */
+  /**
+   * true: o login mostra o seletor de contas do protótipo (mock).
+   * false: "Entrar com Google" vai direto para o seletor do próprio Google (API real).
+   */
+  readonly accountPicker: boolean;
+  /** Quem está logado, o dia atual da loja e o primeiro mês com lançamentos; null sem sessão. */
+  getSession(): Promise<Session | null>;
+  /** Contas autorizadas (Beatriz e Pedro), para "Trocar conta". */
   listAccounts(): Promise<Account[]>;
-  /** No backend real, conclui o login com Google (OAuth) e rejeita contas não autorizadas. */
-  signIn(email: string): Promise<Account>;
+  /**
+   * Entra com Google. No mock, entra direto na conta escolhida. Na API real, redireciona para o
+   * Google (com a conta sugerida, se houver) e a página é recarregada na volta; a promessa não termina.
+   */
+  signIn(email?: string): Promise<Session>;
   signOut(): Promise<void>;
 }
 

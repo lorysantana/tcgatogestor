@@ -79,6 +79,7 @@ function TxDetailOverlay({ variant }: { variant: Variant }) {
                 closeTx();
                 showToast('Registro excluído');
               },
+              onError: (e) => showToast(e.message),
             })
           }
           onClose={closeTx}
@@ -88,7 +89,8 @@ function TxDetailOverlay({ variant }: { variant: Variant }) {
   );
 }
 
-function ToastHost({ variant }: { variant: Variant }) {
+/** Toast global (confirmações e erros). Também usado na tela de login. */
+export function ToastHost({ variant }: { variant: Variant }) {
   const text = useToastText();
   if (!text) return null;
   // No celular o protótipo mede 58 px a partir do topo do aparelho, contando os 48 px da barra de status.

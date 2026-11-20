@@ -11,6 +11,8 @@ const dirname = import.meta.dirname;
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // No dev, /api vai para a API local (apps/api), mantendo frontend e API na mesma origem como em produção.
+  server: { proxy: { '/api': 'http://localhost:3000' } },
   resolve: {
     alias: { '@': path.resolve(dirname, 'src') },
   },

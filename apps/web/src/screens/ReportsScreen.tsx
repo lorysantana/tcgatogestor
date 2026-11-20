@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { FIRST_MONTH, relativeDay, today } from '@/api';
+import { firstMonth, relativeDay, today } from '@/api';
 import { useMonthLedger } from '@/api/hooks';
 import { openTx } from '@/app/feedback';
 import { KPI_TONES, TABLE_COLUMNS } from '@/components/blocks/constants';
@@ -34,7 +34,7 @@ function useReport() {
   const [params, setParams] = useSearchParams();
   const current = monthOf(today());
   const asked = params.get('mes');
-  const month: YearMonth = isYearMonth(asked) && asked >= FIRST_MONTH && asked <= current ? asked : current;
+  const month: YearMonth = isYearMonth(asked) && asked >= firstMonth() && asked <= current ? asked : current;
   const goTo = (m: YearMonth) => setParams(m === current ? {} : { mes: m }, { replace: true });
   const [filter, setFilter] = useState<Filter>('todas');
 
@@ -49,7 +49,7 @@ function useReport() {
     { tone: KPI_TONES.compras, label: 'Compras de cartas', value: formatBRL(t.buy), sub: plural(ledger.buys.length, 'compra', 'compras') },
     { tone: KPI_TONES.saldo, label: 'Saldo do balcão', value: formatBRL(t.net), sub: 'Vendas físicas − gastos' },
   ];
-  const canPrev = month > FIRST_MONTH;
+  const canPrev = month > firstMonth();
   const switcher: Omit<MonthSwitcherProps, 'size'> = {
     label: monthLabel(month),
     canPrev,

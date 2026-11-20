@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext } from 'react';
-import type { Account, Ledger, TxKind, YearMonth } from '@/lib/types';
-import { api, type NewBuy, type NewSale, type NewShip } from '.';
+import { createContext, useContext, useEffect } from 'react';
+import type { Account, Ledger, Session, TxKind, YearMonth } from '@/lib/types';
+import { api, type NewBuy, type NewSale, type NewShip, syncClock } from '.';
+import { UNAUTHORIZED_EVENT } from './http';
 
 /** Hooks de dados (TanStack Query). As telas usam só estes, nunca `api` direto. */
 
@@ -17,7 +18,30 @@ const EMPTY: Ledger = { sales: [], ships: [], buys: [] };
 
 /* ---------- Sessão ---------- */
 
-export const useSession = () => useQuery({ queryKey: keys.session, queryFn: () => api.auth.getSession() });
+async function loadSession(): Promise<Session | null> {
+  const session = await api.auth.getSession();
+  if (session) syncClock(session);
+  return session;
+}
+
+/**
+ * Sessão (conta, dia atual e primeiro mês). Recarrega ao voltar para a aba depois de 1 min,
+ * para o "Hoje" virar depois da meia-noite e uma conta desativada perder o acesso.
+ */
+export const useSession = () => useQuery({ queryKey: keys.session, queryFn: loadSession, staleTime: 60_000, refetchOnWindowFocus: true });
+
+/** Se a API responder 401 no meio do uso (sessão encerrada), volta para o login. */
+export function useSessionExpiry() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    const expire = () => {
+      qc.removeQueries({ queryKey: keys.ledger });
+      qc.setQueryData(keys.session, null);
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, expire);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, expire);
+  }, [qc]);
+}
 
 /**
  * Conta logada, fornecida pelo guarda da área protegida. Vem por contexto (e não direto da
@@ -31,13 +55,20 @@ export function useAccount(): Account {
   return account;
 }
 
-export function useAccounts(): Account[] {
-  return useQuery({ queryKey: keys.accounts, queryFn: () => api.auth.listAccounts() }).data ?? [];
+/** Contas autorizadas. `enabled` = false evita a busca onde ela não é usada (login com a API real). */
+export function useAccounts(enabled = true): Account[] {
+  return useQuery({ queryKey: keys.accounts, queryFn: () => api.auth.listAccounts(), enabled }).data ?? [];
 }
 
 export function useSignIn() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: (email: string) => api.auth.signIn(email), onSuccess: (account) => qc.setQueryData(keys.session, account) });
+  return useMutation({
+    mutationFn: (email?: string) => api.auth.signIn(email),
+    onSuccess: (session) => {
+      syncClock(session);
+      qc.setQueryData(keys.session, session);
+    },
+  });
 }
 
 export function useSignOut() {

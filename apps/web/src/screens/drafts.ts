@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { today } from '@/api';
 import { useCreateBuy, useCreateSale, useCreateShip } from '@/api/hooks';
+import { showToast } from '@/app/feedback';
 import { formatBRL } from '@/lib/format';
 import { MODALIDADES } from '@/lib/tones';
 import type { Cents, IsoDate, Modalidade } from '@/lib/types';
@@ -14,6 +15,15 @@ function useDraft<T>(blank: () => T) {
   const [draft, setDraft] = useState(blank);
   const set = (patch: Partial<T>) => setDraft((d) => ({ ...d, ...patch }));
   return { draft, set, reset: () => setDraft(blank()) };
+}
+
+/** Envia; se a API recusar ou a rede cair, mostra o motivo no toast e mantém o que foi digitado. */
+async function attempt<T>(send: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await send();
+  } catch (e) {
+    showToast(e instanceof Error ? e.message : 'Algo deu errado. Tente de novo.');
+  }
 }
 
 const unitHint = (cents: Cents, qty: number, unit: string, empty: string) => (qty > 1 && cents ? `${formatBRL(Math.round(cents / qty))} por ${unit}` : empty);
@@ -42,8 +52,8 @@ export function useSaleDraft() {
     /** Registra e limpa o formulário. Devolve a venda criada, ou undefined se faltar dado. */
     submit: async () => {
       if (!ready || create.isPending) return;
-      const sale = await create.mutateAsync(toInput(draft));
-      reset();
+      const sale = await attempt(() => create.mutateAsync(toInput(draft)));
+      if (sale) reset();
       return sale;
     },
   };
@@ -61,8 +71,8 @@ export function useBuyDraft() {
     submitLabel: ready ? `Registrar compra · ${formatBRL(draft.cents)}` : 'Registrar compra',
     submit: async () => {
       if (!ready || create.isPending) return;
-      const buy = await create.mutateAsync(toInput(draft));
-      reset();
+      const buy = await attempt(() => create.mutateAsync(toInput(draft)));
+      if (buy) reset();
       return buy;
     },
   };
@@ -82,8 +92,8 @@ export function useShipDraft() {
     submitLabel: `Registrar despacho · ${formatBRL(draft.cents)}`,
     submit: async () => {
       if (draft.cents <= 0 || create.isPending) return;
-      const ship = await create.mutateAsync({ date: today(), mod: draft.mod, cost: draft.cents });
-      reset();
+      const ship = await attempt(() => create.mutateAsync({ date: today(), mod: draft.mod, cost: draft.cents }));
+      if (ship) reset();
       return ship;
     },
   };
