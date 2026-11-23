@@ -133,5 +133,22 @@ Conventional Commits **sem escopo entre parênteses** (ex.: `feat: add ...`), me
 - Windows 11 (PC de casa e notebook). O GitHub CLI fica em `C:\Program Files\GitHub CLI\gh.exe` (pode estar fora do PATH),
   logado como `lorysantana`.
 - Python não está instalado; use Node para scripts auxiliares.
+
+### Segredos (`apps/api/.env`)
+
+O `.env` fica fora do git e a usuária trabalha em mais de um computador (notebook e computador de mesa).
+**A fonte única das variáveis é o painel da Vercel**, e o `.env` é sempre baixado de lá, nunca digitado à mão:
+
+- **Computador sem `apps/api/.env`** (e o projeto da Vercel já existe): rode `npm run env:pull`, sem esperar ela pedir.
+  - Se a CLI pedir login, peça para ela rodar `! npx vercel@latest login` (é interativo).
+  - Se pedir para vincular o projeto, peça `! npx vercel@latest link`.
+  - Depois confira que o arquivo foi criado, sem mostrar os valores.
+- **Ao criar ou mudar um segredo** (deploy, troca de chave do Google etc.): cadastre no painel da Vercel e **não** só no `.env`.
+  - Ambiente **Development**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL=http://localhost:5173` e `ALLOWED_USERS`.
+    **Sem** `DATABASE_URL`, para o dev continuar no banco local e nunca escrever no banco de produção.
+  - Ambiente **Production**: `DATABASE_URL` (Neon), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `APP_URL` (domínio da Vercel).
+- **Para rodar `db:migrate`/`db:users` no Neon:** ponha a `DATABASE_URL` de produção no `.env` só durante o comando e
+  tire logo depois (ou rode `npm run env:pull` de novo, que regrava o arquivo sem ela).
+- Enquanto o projeto da Vercel não existir, não há o que baixar: o dev funciona sem `.env` (banco local e login de dev).
 - Histórico detalhado da sessão em que a biblioteca foi construída:
   `C:\Users\loryd\.claude\projects\C--Users-loryd\9f55a455-8866-4aa9-95e6-f38975ac3832.jsonl`

@@ -51,7 +51,10 @@ npm run storybook      # biblioteca de componentes em http://localhost:6006
 | `npm run db:seed` | Popula o banco **local** com os dados fictícios (recusa rodar no Neon) |
 | `npm run db:users` | Cadastra as contas autorizadas a partir de `ALLOWED_USERS` |
 
-As variáveis de ambiente da API estão em `apps/api/.env.example`. Copie para `apps/api/.env` para usar no dev.
+As variáveis de ambiente da API estão descritas em `apps/api/.env.example`. Não crie o `.env` à mão: as variáveis
+ficam no painel da Vercel (ambiente Development) e `npm run env:pull` gera `apps/api/.env` a partir delas, em qualquer
+computador. Na primeira vez, a CLI da Vercel pede `npx vercel@latest login` e `npx vercel@latest link`. Sem `.env`, o dev
+roda com o banco local e o login de desenvolvimento.
 
 ## Backend
 
