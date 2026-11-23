@@ -19,6 +19,7 @@
     "db:migrate": "npm run db:migrate -w @tcgato/api",
     "db:seed": "npm run db:seed -w @tcgato/api",
     "db:users": "npm run db:users -w @tcgato/api",
+    "env:pull": "npx vercel@latest env pull apps/api/.env --environment=development --yes",
     "vercel-build": "node scripts/vercel-build.mjs"
   },
   "devDependencies": {
