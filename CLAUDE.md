@@ -4,8 +4,8 @@ Sistema responsivo de controle de vendas físicas e gastos (Correios e compra de
 É o projeto de extensão do curso de ADS da usuária. Gestores da loja: Beatriz e Pedro. Orientadora: Debora Alvernaz Correa.
 
 Monorepo (npm workspaces), tudo em serviços gratuitos (Vercel + Neon + Google Cloud):
-- `apps/web`: frontend (SPA), Etapa 4;
-- `apps/api`: backend (Etapa 3), API Hono sob `/api`, mesmo domínio do frontend;
+- `apps/web`: frontend (SPA), Etapa 3;
+- `apps/api`: backend (Etapa 4), API Hono sob `/api`, mesmo domínio do frontend;
 - `packages/shared`: tipos, datas no fuso da loja, regras de lista, schemas Zod (`@tcgato/shared/schemas`, só a API usa) e dados fictícios.
 
 Os comandos rodam na raiz. O README tem as rotas, o modelo do banco e o passo a passo de implantação.
@@ -15,7 +15,8 @@ Os comandos rodam na raiz. O README tem as rotas, o modelo do banco e o passo a 
 - **Protótipo (fonte de verdade do design):** artifact "TCGato Gestor", https://claude.ai/artifact/TQFPNY46iGfyAgSPhch5hF
   (export do Claude Design, HTML num bundle gzip+base64). Leia com a ferramenta Artifact (`action: "read"`), nunca com WebFetch.
 - **Avaliação do protótipo:** https://claude.ai/artifact/Kp3jeD3XTgfqyHYXh6orjj
-- **Relatório do projeto:** Google Doc `1AgOKj12g6PbG0wHnChoJHLfijLTXOaD9u4ifZe8o51Q`. A Etapa 4 (frontend, 25 h) é implementar as telas do protótipo.
+- **Relatório do projeto:** Google Doc `1AgOKj12g6PbG0wHnChoJHLfijLTXOaD9u4ifZe8o51Q`. Capítulo N = Etapa N: 3 é o frontend, 4 o backend.
+  Para sincronizar o relatório com o código, a usuária roda `/update-docs` (`.claude/skills/update-docs/SKILL.md`).
 - **GitHub:** https://github.com/lorysantana/tcgatogestor (privado), já configurado como `origin`.
 
 ## Regras de trabalho (obrigatórias)
@@ -105,7 +106,7 @@ testing.ts       setup dos testes (*.test.ts)
   e as 54 stories passam; fluxo completo (login, registrar, excluir, CSV, sair) testado no Chromium.
 - **Desvios conscientes (invisíveis):** cursor do `MoneyInput` preso no fim (no protótipo, clicar no meio do valor
   embaralha os dígitos); botões de envio usam `disabled` em vez de só mudar a cor; Enter envia os formulários.
-- **Backend (Etapa 3) implementado e ligado ao web:** login com Google restrito a `users` ativos, sessão de 400 dias
+- **Backend (Etapa 4) implementado e ligado ao web:** login com Google restrito a `users` ativos, sessão de 400 dias
   renovada a cada dia de uso, "hoje" no fuso de São Paulo vindo do servidor, rotas de vendas, Correios e compras com
   validação e exclusão lógica. 26 testes da API + 9 do shared; fluxo completo testado no Chromium contra a API local.
 - **Mudanças de tela combinadas com a usuária:** com a API real, "Entrar com Google" vai direto ao Google (o seletor
