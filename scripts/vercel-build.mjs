@@ -29,7 +29,16 @@ await build({
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
   logLevel: 'info',
 });
-json(`${FUNC}/.vc-config.json`, { runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false });
+// A função roda em São Paulo (gru1), perto do banco no Neon (aws sa-east-1) e de quem usa a loja.
+// Sem isso, a Vercel usa Washington (iad1), e cada consulta ao banco cruza o continente. O plano Hobby aceita uma região.
+const REGION = 'gru1';
+json(`${FUNC}/.vc-config.json`, {
+  runtime: 'nodejs22.x',
+  handler: 'index.mjs',
+  launcherType: 'Nodejs',
+  shouldAddHelpers: false,
+  regions: [REGION],
+});
 
 json(`${OUT}/config.json`, {
   version: 3,
