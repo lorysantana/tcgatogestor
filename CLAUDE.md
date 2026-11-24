@@ -113,8 +113,10 @@ testing.ts       setup dos testes (*.test.ts)
   do protótipo só aparece no modo mock); erros de login e de envio aparecem no Toast existente.
 - **Em produção desde 23/11/2026:** https://tcgatogestor.vercel.app (projeto `tcgatogestor` no time `tcgato` da Vercel,
   plano Hobby). Função da API em `gru1` e banco no Neon em `sa-east-1`, os dois em São Paulo. Google Auth Platform em
-  modo **Teste**. Por enquanto só a conta de teste da usuária está ativa; Beatriz e Pedro entram na issue #13.
-  Login real, registros, CSV e exclusão testados por ela no computador e no celular (issues #5 a #11).
+  modo **Teste**. Três contas ativas (usuários de teste no Google e no banco): Beatriz, Pedro e a conta de teste da
+  usuária. Os gestores já entraram pelo celular (issue #13). Login real, registros, CSV e exclusão testados por ela no
+  computador e no celular (issues #5 a #11). Milestone "Implantação em produção" concluído.
+  Falta da Etapa 6: o monitoramento do banco na nuvem.
 - **Build da Vercel** (`scripts/vercel-build.mjs`): a função roda sem `node_modules`, então PGlite e `drizzle-orm/pglite`
   ficam fora do pacote, e o build falha se sobrar algum import estático que não seja `node:*`.
   Para testar o pacote localmente, rode-o numa pasta **fora** do repositório (dentro dele, o `node_modules` esconde o erro).
