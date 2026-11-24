@@ -99,7 +99,8 @@ em qualquer combinação de tipos. As migrações ficam em `apps/api/drizzle` (g
 
 ## Implantação (gratuita)
 
-1. **Neon** (neon.tech): crie um projeto na região São Paulo e copie a connection string (`postgresql://...`).
+1. **Neon** (neon.tech): crie um projeto na região São Paulo (AWS `sa-east-1`) e copie a connection string (`postgresql://...`).
+   A função da API também roda em São Paulo (`gru1`, definido em `scripts/vercel-build.mjs`); as duas regiões precisam ficar juntas.
 2. **Google Cloud** (console.cloud.google.com):
    - crie um projeto e configure a tela de consentimento como "Externo", em modo **Teste**, com Beatriz e Pedro como usuários de teste;
    - em Credenciais, crie um "ID do cliente OAuth" do tipo Aplicativo da Web, com o redirect `https://<seu-domínio>/api/auth/google/callback`
