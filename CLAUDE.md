@@ -98,7 +98,7 @@ testing.ts       setup dos testes (*.test.ts)
 - Telas: compare a área útil do protótipo sem a "moldura": celular 390×796 a partir de y+48 (barra de status);
   web 1360×859 a partir de y+41 (barra do navegador de 40 px + 1 px de borda). A área web tem `min-h-[859px]` por isso.
 
-## Estado atual (2026-11-20)
+## Estado atual (2026-11-24)
 
 - **Pronto:** biblioteca de componentes e **todas as telas** (celular e web): login, Início, Vendas, Nova venda,
   Venda registrada, Gastos (Correios/compra), Relatórios, detalhe/exclusão de lançamento, perfil e troca de conta.
@@ -111,10 +111,16 @@ testing.ts       setup dos testes (*.test.ts)
   validação e exclusão lógica. 26 testes da API + 9 do shared; fluxo completo testado no Chromium contra a API local.
 - **Mudanças de tela combinadas com a usuária:** com a API real, "Entrar com Google" vai direto ao Google (o seletor
   do protótipo só aparece no modo mock); erros de login e de envio aparecem no Toast existente.
-- **Falta (depende das contas dela):** criar o projeto no Neon, o cliente OAuth no Google Cloud e o projeto na Vercel,
-  e rodar `db:migrate` + `db:users` no Neon (passo a passo no README). Nenhum deploy foi feito ainda.
+- **Em produção desde 23/11/2026:** https://tcgatogestor.vercel.app (projeto `tcgatogestor` no time `tcgato` da Vercel,
+  plano Hobby). Função da API em `gru1` e banco no Neon em `sa-east-1`, os dois em São Paulo. Google Auth Platform em
+  modo **Teste**. Por enquanto só a conta de teste da usuária está ativa; Beatriz e Pedro entram na issue #13.
+  Login real, registros, CSV e exclusão testados por ela no computador e no celular (issues #5 a #11).
+- **Build da Vercel** (`scripts/vercel-build.mjs`): a função roda sem `node_modules`, então PGlite e `drizzle-orm/pglite`
+  ficam fora do pacote, e o build falha se sobrar algum import estático que não seja `node:*`.
+  Para testar o pacote localmente, rode-o numa pasta **fora** do repositório (dentro dele, o `node_modules` esconde o erro).
+- **Erro 500 em produção:** `npx vercel@latest logs -e production --since 15m` mostra a mensagem (precisa do login da CLI).
 - **Prévias da Vercel:** não servem para logar (o redirect do Google é fixo e o login de dev não existe na Vercel).
-  Configure as variáveis só para Production.
+  Configure as variáveis só para Production e Development.
 
 ### Pendências
 
@@ -142,14 +148,21 @@ O `.env` fica fora do git e a usuária trabalha em mais de um computador (notebo
 
 - **Computador sem `apps/api/.env`** (e o projeto da Vercel já existe): rode `npm run env:pull`, sem esperar ela pedir.
   - Se a CLI pedir login, peça para ela rodar `! npx vercel@latest login` (é interativo).
-  - Se pedir para vincular o projeto, peça `! npx vercel@latest link`.
-  - Depois confira que o arquivo foi criado, sem mostrar os valores.
+  - Se pedir para vincular o projeto, peça `! npx vercel@latest link --yes --project tcgatogestor` (a versão sem
+    parâmetros é interativa e trava com `!`). O `link` acrescenta `.env*` ao `.gitignore`, o que ignoraria o
+    `.env.example`: desfaça com `git checkout -- .gitignore`. Ele também cria um `.env.local` na raiz com um token
+    temporário da Vercel (já ignorado e sem uso no projeto).
+  - Depois confira que o arquivo foi criado listando só os **nomes** das variáveis (`grep -oE '^[A-Z_]+='`).
+    Nunca exiba trechos do arquivo com `tail`/`cat`, mesmo mascarando: linhas longas escapam da máscara.
 - **Ao criar ou mudar um segredo** (deploy, troca de chave do Google etc.): cadastre no painel da Vercel e **não** só no `.env`.
   - Ambiente **Development**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL=http://localhost:5173` e `ALLOWED_USERS`.
     **Sem** `DATABASE_URL`, para o dev continuar no banco local e nunca escrever no banco de produção.
   - Ambiente **Production**: `DATABASE_URL` (Neon), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `APP_URL` (domínio da Vercel).
-- **Para rodar `db:migrate`/`db:users` no Neon:** ponha a `DATABASE_URL` de produção no `.env` só durante o comando e
-  tire logo depois (ou rode `npm run env:pull` de novo, que regrava o arquivo sem ela).
-- Enquanto o projeto da Vercel não existir, não há o que baixar: o dev funciona sem `.env` (banco local e login de dev).
+- **Para rodar `db:migrate`/`db:users` no Neon:** ela acrescenta a `DATABASE_URL` de produção ao `apps/api/.env` abrindo o
+  arquivo pelo Explorador de Arquivos (no prompt com `!`, as barras invertidas somem: `apps\api\.env` vira `appsapi.env`
+  na raiz). Confira o destino sem mostrar a senha (só o host) antes dos comandos e, depois, **apague a linha**
+  (`sed -i '/^DATABASE_URL=/d' apps/api/.env`). O `env:pull` **não** a remove: a CLI mantém variáveis só locais.
+- O sistema de permissões costuma bloquear o Claude de rodar comandos que leem segredos (`env:pull`, scripts com a
+  URL de produção): peça para ela rodar com `!` e confira a saída.
 - Histórico detalhado da sessão em que a biblioteca foi construída:
   `C:\Users\loryd\.claude\projects\C--Users-loryd\9f55a455-8866-4aa9-95e6-f38975ac3832.jsonl`

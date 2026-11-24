@@ -99,24 +99,36 @@ em qualquer combinação de tipos. As migrações ficam em `apps/api/drizzle` (g
 
 ## Implantação (gratuita)
 
-1. **Neon** (neon.tech): crie um projeto na região São Paulo (AWS `sa-east-1`) e copie a connection string (`postgresql://...`).
-   A função da API também roda em São Paulo (`gru1`, definido em `scripts/vercel-build.mjs`); as duas regiões precisam ficar juntas.
-2. **Google Cloud** (console.cloud.google.com):
-   - crie um projeto e configure a tela de consentimento como "Externo", em modo **Teste**, com Beatriz e Pedro como usuários de teste;
-   - em Credenciais, crie um "ID do cliente OAuth" do tipo Aplicativo da Web, com o redirect `https://<seu-domínio>/api/auth/google/callback`
-     (e `http://localhost:5173/api/auth/google/callback` para testar no computador).
-3. **Banco de produção:** no computador, ponha em `apps/api/.env` a `DATABASE_URL` do Neon e
-   `ALLOWED_USERS="Beatriz:<email>:#ffb9dc,Pedro:<email>:#beecf4"`, e rode uma vez:
-   ```bash
-   npm run db:migrate
-   npm run db:users
-   ```
-   Os e-mails reais ficam só no `.env` (fora do git) e no banco, nunca no repositório. Depois, apague a
-   `DATABASE_URL` do `.env` para o dev voltar ao banco local.
-4. **Vercel** (vercel.com): importe o repositório do GitHub (o `vercel.json` já define o build) e configure as variáveis
-   `DATABASE_URL`, `APP_URL` (ex.: `https://tcgato-gestor.vercel.app`), `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`
-   (não defina `NODE_ENV`: a função já roda como produção).
-   Cada merge na `main` publica em produção; cada pull request ganha uma prévia.
+Em produção desde 23/11/2026: **https://tcgatogestor.vercel.app**. A função da API e o banco ficam em São Paulo.
+Passo a passo na ordem em que funcionou (issues #5 a #11):
+
+1. **Vercel** (vercel.com, plano Hobby): importe o repositório do GitHub com Framework Preset "Other" e a raiz como
+   diretório (o `vercel.json` já define instalação e build). Não crie `NODE_ENV`: a função já roda como produção.
+   Anote o domínio. A API dá erro até o passo 4, por falta das variáveis.
+2. **Neon** (neon.tech): projeto na região AWS São Paulo (`sa-east-1`); copie a connection string (`postgresql://...`).
+   A função roda em `gru1` (`scripts/vercel-build.mjs`): as duas regiões precisam ficar juntas.
+3. **Google Cloud** (console.cloud.google.com → Google Auth Platform):
+   - Público-alvo: "Externo", status **Em teste**, com cada conta autorizada como usuário de teste;
+   - Clientes: cliente do tipo Aplicativo da Web com os redirects `https://<domínio>/api/auth/google/callback`
+     e `http://localhost:5173/api/auth/google/callback`. Guarde a chave secreta na hora: ela pode não aparecer de novo.
+4. **Variáveis na Vercel** (Settings → Environment Variables), sem marcar Preview:
+   - Production: `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `APP_URL` (`https://<domínio>`);
+   - Development: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL=http://localhost:5173` e
+     `ALLOWED_USERS="Nome:email:#cor,..."`. **Sem** `DATABASE_URL`, para o dev nunca gravar no banco de produção.
+5. **Computador:** `npx vercel@latest login`, `npx vercel@latest link --yes --project <projeto>` e `npm run env:pull`.
+   O `link` acrescenta `.env*` ao `.gitignore`, o que ignoraria o `.env.example`: desfaça essa linha.
+6. **Banco de produção:** acrescente a `DATABASE_URL` do Neon ao `apps/api/.env`, rode `npm run db:migrate` e
+   `npm run db:users` (a saída lista as contas ativas) e **apague a linha da `DATABASE_URL` à mão**. O `env:pull` não
+   a remove: a CLI da Vercel mantém as variáveis que só existem no arquivo local.
+7. **Publicar:** Deployments → Redeploy, para a função ler as variáveis. Depois, cada merge na `main` publica sozinho.
+   Para conferir: `/api/session` responde 401 sem login, e o cabeçalho `x-vercel-id` começa com `gru1::gru1`.
+
+Os e-mails reais ficam só no painel da Vercel e no banco, nunca no repositório. Para liberar mais alguém: usuário de teste
+no Google, `ALLOWED_USERS` na Vercel e os passos 5 e 6 (o `db:users` só acrescenta e atualiza). Para tirar o acesso:
+`update users set active = false where email = '...'` no SQL Editor do Neon.
+
+**Se a API der erro 500:** `npx vercel@latest logs -e production --since 15m` mostra a mensagem. O build já falha se o
+pacote da função importar algum pacote que não vai junto (a função roda sem `node_modules`).
 
 ## Frontend
 
