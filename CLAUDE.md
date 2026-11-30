@@ -109,6 +109,9 @@ testing.ts       setup dos testes (*.test.ts)
 - **Backend (Etapa 4) implementado e ligado ao web:** login com Google restrito a `users` ativos, sessão de 400 dias
   renovada a cada dia de uso, "hoje" no fuso de São Paulo vindo do servidor, rotas de vendas, Correios e compras com
   validação e exclusão lógica. 26 testes da API + 9 do shared; fluxo completo testado no Chromium contra a API local.
+- **Tela inicial do celular:** `apps/web/public` tem o `manifest.webmanifest` (abre em tela cheia, `standalone`) e os ícones
+  `icon-192`, `icon-512` (também `maskable`) e `apple-touch-icon`. O protótipo não tem ícone de app: é o gatinho do
+  protótipo sobre o rosa `#ffe2eb`, com 58% da largura para caber na zona segura do Android.
 - **Mudanças de tela combinadas com a usuária:** com a API real, "Entrar com Google" vai direto ao Google (o seletor
   do protótipo só aparece no modo mock); erros de login e de envio aparecem no Toast existente.
 - **Em produção desde 23/11/2026:** https://tcgatogestor.vercel.app (projeto `tcgatogestor` no time `tcgato` da Vercel,
